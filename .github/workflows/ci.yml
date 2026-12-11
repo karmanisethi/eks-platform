@@ -100,7 +100,7 @@ jobs:
         run: |
           docker run --rm -v "${GITHUB_WORKSPACE}:/src:ro" -w /src \
             aquasec/trivy:0.74.0 config \
-            --exit-code 1 --severity HIGH,CRITICAL --no-progress .
+            --exit-code 1 --severity HIGH,CRITICAL .
 
   actionlint:
     name: actionlint
@@ -110,4 +110,4 @@ jobs:
       - name: Lint workflows
         run: |
           docker run --rm -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo \
-            rhysd/actionlint:1.7.7 -color
+            rhysd/actionlint:1.7.12 -color
