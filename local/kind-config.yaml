@@ -1,0 +1,38 @@
+# Local development cluster.
+# Deliberately mirrors the EKS topology: one small "system" pool that hosts
+# ArgoCD and controllers, one "app" pool that stands in for Karpenter capacity.
+# Nothing here costs money. See ADR 0007.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: eks-platform-local
+
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
+
+  - role: worker
+    labels:
+      workload-class: system
+
+  - role: worker
+    labels:
+      workload-class: app
+
+# On a 8 GB machine, cap WSL2 memory in %UserProfile%\.wslconfig:
+#   [wsl2]
+#   memory=5GB
+#   processors=4
+# Then `wsl --shutdown` and reopen. Without this, Docker Desktop will happily
+# eat the whole machine and kind-up will look like it hung.
