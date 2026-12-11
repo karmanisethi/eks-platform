@@ -1,0 +1,43 @@
+# ---- Terraform ------------------------------------------------------------
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+*.tfplan
+crash.log
+crash.*.log
+
+# Variable files can carry account IDs, CIDRs and ARNs. Never commit them.
+*.tfvars
+*.tfvars.json
+!example.tfvars
+!*.example.tfvars
+
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# NOTE: .terraform.lock.hcl IS committed on purpose. It pins provider hashes
+# so CI and every machine resolve identical providers. Do not add it here.
+
+# ---- Kubernetes / local ---------------------------------------------------
+kubeconfig
+kubeconfig-*
+*.kubeconfig
+
+# ---- Secrets --------------------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+credentials
+
+# ---- OS / editor ----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
