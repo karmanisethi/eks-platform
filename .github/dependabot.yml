@@ -1,0 +1,15 @@
+version: 2
+updates:
+  # Keeps SHA-pinned actions current. Dependabot understands SHA pins and
+  # rewrites both the SHA and the trailing version comment. See ADR 0011.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: terraform
+    directory: "/terraform"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

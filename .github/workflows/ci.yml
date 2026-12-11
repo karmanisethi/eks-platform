@@ -1,0 +1,113 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Set to an exact version (e.g. "1.13.1") once you have run `terraform version`
+  # locally. Pinned CI beats "latest" CI. The v21 EKS module needs >= 1.5.7.
+  TF_VERSION: "1.17.3"
+
+jobs:
+  # Finds every directory that actually contains Terraform. Means CI is green
+  # from the very first commit, before any .tf files exist, and needs no edits
+  # as modules land.
+  discover:
+    name: discover terraform dirs
+    runs-on: ubuntu-24.04
+    outputs:
+      dirs: ${{ steps.find.outputs.dirs }}
+      any: ${{ steps.find.outputs.any }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - id: find
+        run: |
+          set -euo pipefail
+          dirs="$(find terraform -name '*.tf' -exec dirname {} \; 2>/dev/null \
+                  | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))')"
+          [ -z "$dirs" ] && dirs='[]'
+          echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
+          if [ "$dirs" = "[]" ]; then
+            echo "any=false" >> "$GITHUB_OUTPUT"
+            echo "No Terraform yet. Validate job will be skipped."
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+            echo "Found: $dirs"
+          fi
+
+  fmt:
+    name: terraform fmt
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive -diff terraform/
+
+  validate:
+    name: validate ${{ matrix.dir }}
+    needs: discover
+    if: needs.discover.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.discover.outputs.dirs) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      # -backend=false means no AWS credentials are needed anywhere in CI.
+      - run: terraform -chdir=${{ matrix.dir }} init -backend=false -input=false
+      - run: terraform -chdir=${{ matrix.dir }} validate
+
+  tflint:
+    name: tflint
+    needs: discover
+    if: needs.discover.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4
+      - run: tflint --init
+      - run: tflint --recursive --config="${GITHUB_WORKSPACE}/.tflint.hcl"
+
+  trivy:
+    name: trivy iac scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Run Trivy as a version-pinned container rather than via
+      # aquasecurity/trivy-action. In March 2026 an attacker force-pushed 75 of
+      # that repo's 76 version tags to serve a credential stealer, so the tags
+      # cannot be treated as immutable. Rationale in ADR 0011.
+      - name: Trivy config scan
+        run: |
+          docker run --rm -v "${GITHUB_WORKSPACE}:/src:ro" -w /src \
+            aquasec/trivy:0.74.0 config \
+            --exit-code 1 --severity HIGH,CRITICAL --no-progress .
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Lint workflows
+        run: |
+          docker run --rm -v "${GITHUB_WORKSPACE}:/repo:ro" -w /repo \
+            rhysd/actionlint:1.7.7 -color
