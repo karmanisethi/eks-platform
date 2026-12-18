@@ -2,7 +2,7 @@
 # Every target is meant to be safe to run from a clean machine.
 # Run `make` or `make help` for the list.
 
-SHELL := /usr/bin/env bash
+SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
 .ONESHELL:
 .DEFAULT_GOAL := help
