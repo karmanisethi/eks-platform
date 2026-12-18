@@ -11,7 +11,7 @@ SHELL := /usr/bin/env bash
 # Configuration. Override on the command line: `make tf-plan ENV=prod`
 # ---------------------------------------------------------------------------
 ENV               ?= dev
-AWS_REGION        ?= ap-south-1
+AWS_REGION        ?= us-east-1
 K8S_VERSION       ?= 1.35
 KIND_CLUSTER      ?= eks-platform-local
 KIND_NODE_IMAGE   ?= kindest/node:v1.35.0
