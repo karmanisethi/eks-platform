@@ -41,3 +41,4 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+terraform/modules/**/.terraform.lock.hcl
