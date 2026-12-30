@@ -34,6 +34,8 @@ resource "aws_cloudwatch_log_group" "cluster" {
 #       default. A customer key adds cost and is not needed here.
 # 0040: the public endpoint only accepts the CIDRs in public_access_cidrs,
 #       which rejects 0.0.0.0/0. Private access is on as well.
+# 0041: flags any public CIDR. Dev allows a single /32, the build machine.
+#trivy:ignore:AVD-AWS-0041
 #trivy:ignore:AVD-AWS-0038
 #trivy:ignore:AVD-AWS-0039
 #trivy:ignore:AVD-AWS-0040
