@@ -6,7 +6,7 @@ destroyed.
 
 [![ci](https://github.com/karmanisethi/eks-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/karmanisethi/eks-platform/actions/workflows/ci.yml)
 [![terraform](https://img.shields.io/badge/terraform-%3E%3D1.5.7-7B42BC)](https://developer.hashicorp.com/terraform)
-[![kubernetes](https://img.shields.io/badge/kubernetes-1.35-326CE5)](https://kubernetes.io)
+[![kubernetes](https://img.shields.io/badge/kubernetes-1.36-326CE5)](https://kubernetes.io)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 <!-- PART 9: architecture.png goes here, above everything else. Most readers

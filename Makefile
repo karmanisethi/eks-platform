@@ -12,9 +12,9 @@ SHELL := /bin/bash
 # ---------------------------------------------------------------------------
 ENV               ?= dev
 AWS_REGION        ?= us-east-1
-K8S_VERSION       ?= 1.35
+K8S_VERSION       ?= 1.36
 KIND_CLUSTER      ?= eks-platform-local
-KIND_NODE_IMAGE   ?= kindest/node:v1.35.0
+KIND_NODE_IMAGE   ?= kindest/node:v1.36.4
 ARGOCD_NAMESPACE  ?= argocd
 ARGOCD_PORT       ?= 8080
 
