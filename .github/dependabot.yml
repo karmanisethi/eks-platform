@@ -8,8 +8,12 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
 
+  # Dependabot does not search subfolders, so list the folders with .tf files.
   - package-ecosystem: terraform
-    directory: "/terraform"
+    directories:
+      - "/terraform/bootstrap"
+      - "/terraform/modules/*"
+      - "/terraform/envs/*"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
