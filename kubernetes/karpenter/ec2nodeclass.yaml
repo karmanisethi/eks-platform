@@ -1,0 +1,29 @@
+# How Karpenter launches a node.
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  role: eks-platform-dev-karpenter-node
+  amiSelectorTerms:
+    - alias: al2023@v20261225
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: eks-platform-dev
+  securityGroupSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: eks-platform-dev
+  metadataOptions:
+    httpTokens: required
+    httpPutResponseHopLimit: 1
+  blockDeviceMappings:
+    - deviceName: /dev/xvda
+      ebs:
+        volumeSize: 20Gi
+        volumeType: gp3
+        encrypted: true
+        deleteOnTermination: true
+  tags:
+    Project: eks-platform
+    Environment: dev
+    ManagedBy: karpenter
