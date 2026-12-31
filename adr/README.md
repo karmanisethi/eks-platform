@@ -11,10 +11,10 @@ question an interviewer can ask, and the answer is already written down.
 | [0001](./0001-terraform-over-cloudformation.md) | Terraform, not CloudFormation or CDK | Proposed |
 | [0002](./0002-s3-native-state-locking.md) | S3 remote state with native S3 locking (DynamoDB rejected) | Accepted |
 | [0003](./0003-pod-identity-default-irsa-exception.md) | EKS Pod Identity by default, IRSA as a documented exception | Accepted |
-| [0004](./0004-argocd-app-of-apps.md) | ArgoCD app-of-apps with sync waves | Proposed |
+| [0004](./0004-argocd-app-of-apps.md) | ArgoCD app-of-apps with sync waves | Accepted |
 | [0005](./0005-karpenter-over-cluster-autoscaler.md) | Karpenter, not Cluster Autoscaler | Accepted |
 | [0006](./0006-nat-asymmetry-dev-prod.md) | One NAT gateway in dev, one per AZ in prod | Accepted |
-| [0007](./0007-kind-for-local-iteration.md) | kind for local iteration, real EKS only for evidence | Proposed |
+| [0007](./0007-kind-for-local-iteration.md) | kind for local iteration, real EKS only for evidence | Accepted |
 | [0008](./0008-reject-eks-auto-mode.md) | Reject EKS Auto Mode | Accepted |
 | [0009](./0009-kubernetes-1-36-not-latest.md) | Kubernetes 1.36, deliberately not the newest | Accepted |
 | [0010](./0010-own-eks-vendor-vpc-karpenter.md) | Hand-write EKS and identity, vendor VPC and Karpenter | Accepted |
