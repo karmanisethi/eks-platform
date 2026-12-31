@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: no-access
+  namespace: sample-app
+  labels:
+    app: no-access
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: no-access
+  template:
+    metadata:
+      labels:
+        app: no-access
+    spec:
+      serviceAccountName: default
+      automountServiceAccountToken: false
+      # Forces the pod onto a node that Karpenter has to create.
+      nodeSelector:
+        karpenter.sh/nodepool: default
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: public.ecr.aws/aws-cli/aws-cli:2.44.11
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                aws ssm get-parameter --name /eks-platform/dev/sample-app/message --query Parameter.Value --output text || echo "no access"
+                sleep 30
+              done
+          env:
+            - name: AWS_REGION
+              value: us-east-1
+            - name: HOME
+              value: /tmp
+          resources:
+            requests:
+              cpu: 500m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
